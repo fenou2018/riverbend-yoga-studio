@@ -41,7 +41,9 @@
       <h2>Request a Spot or Class Information</h2>
       <p>Interested in joining a workshop, booking a private session, or asking a question before your first visit? Fill out the form below and our team will reply within one business day.</p>
 
-      <form action="#" method="post">
+      <div id="welcome-back-banner" style="display: none; background-color: #FAF8F5; border-left: 4px solid #C87D55; padding: 1rem; margin-bottom: 1rem; border-radius: 6px;"></div>
+
+      <form id="registration-form" action="#" method="post">
         <fieldset>
           <legend>Your Contact Information</legend>
           
@@ -68,37 +70,37 @@
             <label for="interest-select">Class or Event Interest (required):</label><br>
             <select id="interest-select" name="interest" required>
               <option value="">-- Please choose an option --</option>
-              <option value="gentle-yoga">Gentle Morning Flow</option>
-              <option value="vinyasa">Mindful Vinyasa</option>
-              <option value="restorative">Deep Restorative</option>
-              <option value="private-session">Private One-on-One Session</option>
-              <option value="workshop-beginner">Workshop: Yoga 101 for Beginners</option>
-              <option value="workshop-desk">Workshop: Desk Relief &amp; Posture Reset</option>
-              <option value="workshop-restorative">Workshop: Sunday Restorative &amp; Breathwork</option>
+              <option value="Gentle Morning Flow">Gentle Morning Flow</option>
+              <option value="Mindful Vinyasa">Mindful Vinyasa</option>
+              <option value="Deep Restorative">Deep Restorative</option>
+              <option value="Private One-on-One Session">Private One-on-One Session</option>
+              <option value="Workshop: Yoga 101 for Beginners">Workshop: Yoga 101 for Beginners</option>
+              <option value="Workshop: Desk Relief &amp; Posture Reset">Workshop: Desk Relief &amp; Posture Reset</option>
+              <option value="Workshop: Sunday Restorative &amp; Breathwork">Workshop: Sunday Restorative &amp; Breathwork</option>
             </select>
           </p>
 
           <p>Experience Level (required):</p>
           <p>
-            <input type="radio" id="exp-beginner" name="experience_level" value="beginner" required>
+            <input type="radio" id="exp-beginner" name="experience_level" value="Brand new to yoga" required>
             <label for="exp-beginner">Brand new to yoga</label><br>
             
-            <input type="radio" id="exp-some" name="experience_level" value="some-experience">
+            <input type="radio" id="exp-some" name="experience_level" value="Some prior experience">
             <label for="exp-some">Some prior experience</label><br>
             
-            <input type="radio" id="exp-regular" name="experience_level" value="regular">
+            <input type="radio" id="exp-regular" name="experience_level" value="Regular practitioner">
             <label for="exp-regular">Regular practitioner</label>
           </p>
 
           <p>Preferred Contact Method (required):</p>
           <p>
-            <input type="radio" id="contact-email" name="contact_method" value="email" required>
+            <input type="radio" id="contact-email" name="contact_method" value="Email" required>
             <label for="contact-email">Email</label><br>
 
-            <input type="radio" id="contact-phone" name="contact_method" value="phone">
+            <input type="radio" id="contact-phone" name="contact_method" value="Phone Call">
             <label for="contact-phone">Phone Call</label><br>
 
-            <input type="radio" id="contact-text" name="contact_method" value="text">
+            <input type="radio" id="contact-text" name="contact_method" value="Text Message">
             <label for="contact-text">Text Message</label>
           </p>
 
@@ -112,6 +114,8 @@
           <button type="submit">Request Information</button>
         </p>
       </form>
+
+      <div id="confirmation-message" role="status" aria-live="polite" style="display: none; background-color: #3D5A45; color: #FAF8F5; padding: 1.25rem; margin-top: 1.25rem; border-radius: 8px;"></div>
     </section>
   </main>
 
@@ -119,5 +123,41 @@
     <p>&copy; 2026 Riverbend Yoga Studio. All rights reserved.</p>
     <p>Questions? Visit our <a href="events.html">Workshops &amp; Registration page</a> to request class information.</p>
   </footer>
+
+  <script>
+    const form = document.getElementById('registration-form');
+    const confirmationBox = document.getElementById('confirmation-message');
+    const welcomeBanner = document.getElementById('welcome-back-banner');
+
+    // Load saved visitor info from localStorage on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedData = JSON.parse(localStorage.getItem('riverbendVisitor'));
+      if (savedData) {
+        document.getElementById('full-name').value = savedData.name || '';
+        document.getElementById('email-address').value = savedData.email || '';
+        welcomeBanner.style.display = 'block';
+        welcomeBanner.innerHTML = `<strong>Welcome back, ${savedData.name}!</strong> We pre-filled your contact info from your last visit (previous interest: <em>${savedData.interest}</em>).`;
+      }
+    });
+
+    // Save to localStorage and display interactive confirmation on submit
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const name = document.getElementById('full-name').value.trim();
+      const email = document.getElementById('email-address').value.trim();
+      const interest = document.getElementById('interest-select').value;
+      const contactMethod = document.querySelector('input[name="contact_method"]:checked').value;
+
+      const visitorData = { name, email, interest, contactMethod };
+      localStorage.setItem('riverbendVisitor', JSON.stringify(visitorData));
+
+      confirmationBox.style.display = 'block';
+      confirmationBox.innerHTML = `
+        <h3 style="color: #FAF8F5; margin-top: 0;">Thank you, ${name}! Your request is confirmed.</h3>
+        <p style="margin-bottom: 0;">We received your inquiry for <strong>${interest}</strong> and will follow up via <strong>${contactMethod}</strong> (${email}) within one business day.</p>
+      `;
+    });
+  </script>
 </body>
 </html>
