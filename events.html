@@ -43,23 +43,25 @@
 
       <div id="welcome-back-banner" style="display: none; background-color: #FAF8F5; border-left: 4px solid #C87D55; padding: 1rem; margin-bottom: 1rem; border-radius: 6px;"></div>
 
-      <form id="registration-form" action="#" method="post">
+      <form id="registration-form" action="#" method="post" novalidate>
         <fieldset>
           <legend>Your Contact Information</legend>
           
           <p>
             <label for="full-name">Full Name (required):</label><br>
-            <input type="text" id="full-name" name="full_name" required minlength="2" placeholder="e.g., Jordan Taylor">
+            <input type="text" id="full-name" name="full_name" placeholder="e.g., Jordan Taylor">
+            <span id="name-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
 
           <p>
             <label for="email-address">Email Address (required):</label><br>
-            <input type="email" id="email-address" name="email_address" required placeholder="e.g., jordan@example.com">
+            <input type="email" id="email-address" name="email_address" placeholder="e.g., jordan@example.com">
+            <span id="email-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
 
           <p>
             <label for="phone-number">Phone Number (optional, format: 555-555-5555):</label><br>
-            <input type="tel" id="phone-number" name="phone_number" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" placeholder="555-123-4567">
+            <input type="tel" id="phone-number" name="phone_number" placeholder="555-123-4567">
           </p>
         </fieldset>
 
@@ -68,7 +70,7 @@
 
           <p>
             <label for="interest-select">Class or Event Interest (required):</label><br>
-            <select id="interest-select" name="interest" required>
+            <select id="interest-select" name="interest">
               <option value="">-- Please choose an option --</option>
               <option value="Gentle Morning Flow">Gentle Morning Flow</option>
               <option value="Mindful Vinyasa">Mindful Vinyasa</option>
@@ -78,11 +80,12 @@
               <option value="Workshop: Desk Relief &amp; Posture Reset">Workshop: Desk Relief &amp; Posture Reset</option>
               <option value="Workshop: Sunday Restorative &amp; Breathwork">Workshop: Sunday Restorative &amp; Breathwork</option>
             </select>
+            <span id="interest-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
 
           <p>Experience Level (required):</p>
           <p>
-            <input type="radio" id="exp-beginner" name="experience_level" value="Brand new to yoga" required>
+            <input type="radio" id="exp-beginner" name="experience_level" value="Brand new to yoga">
             <label for="exp-beginner">Brand new to yoga</label><br>
             
             <input type="radio" id="exp-some" name="experience_level" value="Some prior experience">
@@ -90,11 +93,12 @@
             
             <input type="radio" id="exp-regular" name="experience_level" value="Regular practitioner">
             <label for="exp-regular">Regular practitioner</label>
+            <span id="experience-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
 
           <p>Preferred Contact Method (required):</p>
           <p>
-            <input type="radio" id="contact-email" name="contact_method" value="Email" required>
+            <input type="radio" id="contact-email" name="contact_method" value="Email">
             <label for="contact-email">Email</label><br>
 
             <input type="radio" id="contact-phone" name="contact_method" value="Phone Call">
@@ -102,11 +106,13 @@
 
             <input type="radio" id="contact-text" name="contact_method" value="Text Message">
             <label for="contact-text">Text Message</label>
+            <span id="contact-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
 
           <p>
             <label for="student-message">Questions, Accessibility Needs, or Message (required):</label><br>
-            <textarea id="student-message" name="message" rows="4" cols="45" required placeholder="Let us know if you have any questions, injuries, or accessibility accommodations we can prepare for you."></textarea>
+            <textarea id="student-message" name="message" rows="4" cols="45" placeholder="Let us know if you have any questions, injuries, or accessibility accommodations we can prepare for you."></textarea>
+            <span id="message-error" class="field-error" style="display: none; color: #B02A1E; font-weight: 600; margin-top: 0.3rem;"></span>
           </p>
         </fieldset>
 
@@ -124,40 +130,6 @@
     <p>Questions? Visit our <a href="events.html">Workshops &amp; Registration page</a> to request class information.</p>
   </footer>
 
-  <script>
-    const form = document.getElementById('registration-form');
-    const confirmationBox = document.getElementById('confirmation-message');
-    const welcomeBanner = document.getElementById('welcome-back-banner');
-
-    // Load saved visitor info from localStorage on page load
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedData = JSON.parse(localStorage.getItem('riverbendVisitor'));
-      if (savedData) {
-        document.getElementById('full-name').value = savedData.name || '';
-        document.getElementById('email-address').value = savedData.email || '';
-        welcomeBanner.style.display = 'block';
-        welcomeBanner.innerHTML = `<strong>Welcome back, ${savedData.name}!</strong> We pre-filled your contact info from your last visit (previous interest: <em>${savedData.interest}</em>).`;
-      }
-    });
-
-    // Save to localStorage and display interactive confirmation on submit
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const name = document.getElementById('full-name').value.trim();
-      const email = document.getElementById('email-address').value.trim();
-      const interest = document.getElementById('interest-select').value;
-      const contactMethod = document.querySelector('input[name="contact_method"]:checked').value;
-
-      const visitorData = { name, email, interest, contactMethod };
-      localStorage.setItem('riverbendVisitor', JSON.stringify(visitorData));
-
-      confirmationBox.style.display = 'block';
-      confirmationBox.innerHTML = `
-        <h3 style="color: #FAF8F5; margin-top: 0;">Thank you, ${name}! Your request is confirmed.</h3>
-        <p style="margin-bottom: 0;">We received your inquiry for <strong>${interest}</strong> and will follow up via <strong>${contactMethod}</strong> (${email}) within one business day.</p>
-      `;
-    });
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
